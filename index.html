@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Strong Voult</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #05070b;
+            color: #eef5ff;
+            color-scheme: dark;
+            font: 16px system-ui, sans-serif;
+        }
+        main {
+            width: min(100%, 440px);
+            padding: 28px;
+            background: #0c1322;
+            border: 1px solid #254975;
+            border-radius: 18px;
+        }
+        h1 { margin: 0; }
+        h2 { margin: 0 0 14px; font-size: 1rem; }
+        .yield { margin: 8px 0 24px; color: #83bdff; font-weight: 700; }
+        label { display: block; margin: 12px 0 6px; }
+        select, input, button {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #34547d;
+            border-radius: 8px;
+            background: #080e19;
+            color: inherit;
+            font: inherit;
+        }
+        button {
+            margin-top: 12px;
+            background: #185bd1;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled, input:disabled { opacity: .65; cursor: default; }
+        :focus-visible { outline: 2px solid #83bdff; outline-offset: 3px; }
+        section { margin-top: 20px; padding-top: 18px; border-top: 1px solid #254975; }
+        #timer { color: #a6d1ff; }
+        small { display: block; margin-top: 20px; color: #aabbd2; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Strong Voult</h1>
+        <p class="yield">1% Interest Yield <small style="display: inline; margin: 0">· Demo rate</small></p>
+
+        <label for="duration">Lock duration</label>
+        <select id="duration">
+            <option value="3">3 months</option>
+            <option value="6">6 months</option>
+            <option value="12">1 year</option>
+        </select>
+        <button id="start" type="button">Preview Unlock Date</button>
+        <p id="timer" role="status"></p>
+
+        <section>
+            <h2>Deposit Crypto</h2>
+            <label for="crypto">Cryptocurrency</label>
+            <select id="crypto">
+                <option value="ETH">Ethereum (ETH)</option>
+                <option value="SOL">Solana (SOL)</option>
+                <option value="XMR">Monero (XMR)</option>
+                <option value="BTC">Bitcoin (BTC)</option>
+            </select>
+            <label for="amount" id="amount-label">Amount in ETH</label>
+            <input id="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00">
+            <button type="button" disabled>Deposit</button>
+        </section>
+
+        <section>
+            <h2>Balance</h2>
+            <button type="button" disabled>Check Balance</button>
+        </section>
+
+        <small>Offline preview. No wallet, deposits, or interest payments.</small>
+    </main>
+
+    <script>
+        const duration = document.getElementById('duration');
+        const crypto = document.getElementById('crypto');
+        const amountLabel = document.getElementById('amount-label');
+        const timer = document.getElementById('timer');
+        const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
+        let interval;
+
+        crypto.addEventListener('change', () => {
+            amountLabel.textContent = `Amount in ${crypto.value}`;
+        });
+
+        document.getElementById('start').addEventListener('click', () => {
+            clearInterval(interval);
+
+            const unlock = new Date();
+            const originalDay = unlock.getDate();
+            unlock.setDate(1);
+            unlock.setMonth(unlock.getMonth() + Number(duration.value));
+            const lastDay = new Date(unlock.getFullYear(), unlock.getMonth() + 1, 0).getDate();
+            unlock.setDate(Math.min(originalDay, lastDay));
+
+            function updateTimer() {
+                const days = Math.max(0, Math.ceil((unlock.getTime() - Date.now()) / 86400000));
+
+                if (days === 0) {
+                    clearInterval(interval);
+                    timer.textContent = 'Lock period complete.';
+                    return;
+                }
+
+                timer.textContent = `Unlocks ${dateFormat.format(unlock)} · ${days} ${days === 1 ? 'day' : 'days'} remaining`;
+            }
+
+            interval = setInterval(updateTimer, 60000);
+            updateTimer();
+        });
+    </script>
+</body>
+</html>
